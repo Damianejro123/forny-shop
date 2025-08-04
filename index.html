@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forny Shop</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom styles for the dark theme and enhanced effects */
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            scroll-behavior: smooth; /* Smooth scrolling for anchor links */
+            background-color: #121212; /* Solid dark background color for fallback */
+        }
+
+        .product-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        }
+        .purchase-btn {
+            background-color: #5865F2; /* Discord-like blue */
+            transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+        }
+        .purchase-btn:hover {
+            background-color: #4752C4;
+            transform: scale(1.05);
+        }
+        .purchase-btn:active {
+            transform: scale(0.95);
+        }
+        .top-nav-btn {
+            transition: color 0.2s ease-in-out;
+        }
+        .top-nav-btn:hover {
+            color: #5865F2;
+        }
+        .discord-footer-btn {
+            transition: color 0.2s ease-in-out;
+        }
+        .discord-footer-btn:hover {
+            color: #5865F2;
+            text-decoration: underline;
+        }
+
+        /* Animation on Scroll Styles */
+        .aos-init {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .aos-animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Styles for the new rotating featured products section */
+        .featured-products-container {
+            position: relative;
+            height: 350px;
+            overflow: hidden;
+            background-color: #1c1c1c; /* Keep a solid background for smooth transitions */
+        }
+        .featured-product-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        .featured-product-card.active {
+            opacity: 1;
+        }
+        .featured-product-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* New styles for the canvas animation */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Ensure it is behind all other content */
+            background-color: #121212; /* Fallback and base color */
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <header class="flex items-center justify-between p-6 md:p-8 lg:p-10 border-b border-gray-800 backdrop-filter backdrop-blur-sm bg-opacity-70 sticky top-0 z-50">
+            <a href="#" class="flex items-center space-x-3">
+                <svg class="h-8 w-8 text-white fill-currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 12L15 17L20 12L15 7L10 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4 12H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="text-xl font-bold text-white tracking-wider">FORNY SHOP</span>
+            </a>
+            
+            <nav class="space-x-4 hidden md:flex">
+                <a href="#products" class="top-nav-btn text-white font-medium">Produkty</a>
+                <a href="#contest" class="top-nav-btn text-white font-medium">Konkurs</a>
+                <a href="#featured" class="top-nav-btn text-white font-medium">Wyróżnione</a>
+                <a href="#about" class="top-nav-btn text-white font-medium">O nas</a>
+                <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="top-nav-btn text-white font-medium">Discord</a>
+            </nav>
+        </header>
+
+        <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-10 md:mt-20">
+            
+            <section class="text-center mb-16">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-4 tracking-tight aos-init" data-aos="fade-in">Best Seller Products</h1>
+                <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="mt-8 inline-block purchase-btn text-white font-bold py-3 px-8 rounded-md text-lg aos-init" data-aos="fade-in" data-aos-delay="200">
+                    Dołącz do serwera Discord
+                </a>
+            </section>
+
+            <section class="mb-16 rounded-xl shadow-2xl aos-init bg-[#1c1c1c]" id="featured" data-aos="fade-in">
+                <h2 class="text-4xl font-bold text-center text-white mb-8 aos-init pt-8" data-aos="fade-in">Wyróżnione Produkty</h2>
+                <div class="featured-products-container">
+                    <div class="featured-product-card p-8 flex flex-col items-center justify-center text-center shadow-lg active">
+                        <div class="max-w-xl">
+                            <div class="p-4 bg-gray-800 rounded-full inline-block mb-4">
+                                <svg class="h-24 w-24 text-red-500" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M50 0L0 100H100L50 0ZM50 17.5L80 87.5H20L50 17.5Z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white mb-2">Konto Valorant</h3>
+                            <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block purchase-btn text-white font-bold py-2 px-6 rounded-md">
+                                Kup teraz
+                            </a>
+                        </div>
+                    </div>
+                    <div class="featured-product-card p-8 flex flex-col items-center justify-center text-center shadow-lg">
+                        <div class="max-w-xl">
+                            <div class="p-4 bg-gray-800 rounded-full inline-block mb-4">
+                                <svg class="h-24 w-24 text-orange-500" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M50 0L0 100H20L50 30L80 100H100L50 0Z"/>
+                                    <path d="M60 15L75 15L70 30L55 30Z"/>
+                                    <path d="M65 35L80 35L75 50L60 50Z"/>
+                                    <path d="M70 55L85 55L80 70L65 70Z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white mb-2">Konto Fivem</h3>
+                            <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block purchase-btn text-white font-bold py-2 px-6 rounded-md">
+                                Kup teraz
+                            </a>
+                        </div>
+                    </div>
+                    <div class="featured-product-card p-8 flex flex-col items-center justify-center text-center shadow-lg">
+                        <div class="max-w-xl">
+                            <div class="p-4 bg-gray-800 rounded-full inline-block mb-4">
+                                <svg class="h-24 w-24 text-green-500" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="10"/>
+                                    <path d="M30 40C30 40 40 40 50 40C60 40 70 40 70 40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                                    <path d="M35 50C35 50 45 50 50 50C55 50 65 50 65 50" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                                    <path d="M40 60C40 60 50 60 50 60C50 60 60 60 60 60" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white mb-2">Spotify Premium</h3>
+                            <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block purchase-btn text-white font-bold py-2 px-6 rounded-md">
+                                Kup teraz
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-16 rounded-xl shadow-2xl aos-init bg-[#1c1c1c]" id="contest" data-aos="fade-in">
+                <div class="p-8 text-center flex flex-col items-center">
+                    <svg class="h-24 w-24 text-yellow-400 mb-4 fill-currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18.72 1.48L17.2 2.92C16.52 2.24 15.68 1.76 14.76 1.48C13.84 1.2 12.88 1.08 12 1.08C11.12 1.08 10.16 1.2 9.24 1.48C8.32 1.76 7.48 2.24 6.8 2.92L5.28 1.48C6.36 0.44 7.68 0.04 9.12 0.04C10.56 0.04 11.96 0.44 13.04 1.48L18.72 1.48ZM12 4.08C10.84 4.08 9.72 4.56 8.92 5.36L12 8.44L15.08 5.36C14.28 4.56 13.16 4.08 12 4.08Z"/>
+                        <path d="M12 10.48L9.92 12.52L10.96 14.04C10.6 14.88 10.48 15.8 10.48 16.76V22.48H13.52V16.76C13.52 15.8 13.4 14.88 13.04 14.04L14.08 12.52L12 10.48Z"/>
+                        <path d="M7.72 14.08L6 15.8V22.48H9.04V16.76C9.04 15.8 8.92 14.88 8.56 14.04L7.72 14.08Z"/>
+                        <path d="M16.28 14.08L15.44 14.04C15.08 14.88 14.96 15.8 14.96 16.76V22.48H18V15.8L16.28 14.08Z"/>
+                    </svg>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">KONKURS!</h2>
+                    <p class="text-lg md:text-xl text-white mb-6">Wygraj wybrane produkty ze sklepu! Dołącz do naszego serwera Discord, aby dowiedzieć się więcej.</p>
+                    <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="bg-yellow-500 text-white font-bold py-3 px-8 rounded-md hover:bg-yellow-600 transition-colors">
+                        Weź udział w konkursie
+                    </a>
+                </div>
+            </section>
+
+
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 rounded-xl p-8 bg-[#1c1c1c]" id="products">
+                
+                <div class="product-card bg-[#1c1c1c] rounded-xl p-4 flex flex-col shadow-lg items-center aos-init" data-aos="fade-in">
+                    <div class="relative w-full h-48 rounded-lg overflow-hidden mb-4 flex items-center justify-center bg-gray-900">
+                        <svg class="h-24 w-24 text-red-500" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 0L0 100H100L50 0ZM50 17.5L80 87.5H20L50 17.5Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Konta Valorant</h3>
+                    <div class="flex justify-center items-center mt-auto">
+                        <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="purchase-btn text-white font-bold py-3 px-12 rounded-md">
+                            Zobacz
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="product-card bg-[#1c1c1c] rounded-xl p-4 flex flex-col shadow-lg items-center aos-init" data-aos="fade-in" data-aos-delay="100">
+                    <div class="relative w-full h-48 rounded-lg overflow-hidden mb-4 flex items-center justify-center bg-gray-900">
+                        <svg class="h-24 w-24 text-orange-500" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 0L0 100H20L50 30L80 100H100L50 0Z"/>
+                            <path d="M60 15L75 15L70 30L55 30Z"/>
+                            <path d="M65 35L80 35L75 50L60 50Z"/>
+                            <path d="M70 55L85 55L80 70L65 70Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Konta Fivem</h3>
+                    <div class="flex justify-center items-center mt-auto">
+                        <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="purchase-btn text-white font-bold py-3 px-12 rounded-md">
+                            Zobacz
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="product-card bg-[#1c1c1c] rounded-xl p-4 flex flex-col shadow-lg items-center aos-init" data-aos="fade-in" data-aos-delay="200">
+                    <div class="relative w-full h-48 rounded-lg overflow-hidden mb-4 flex items-center justify-center bg-gray-900">
+                        <svg class="h-24 w-24 text-green-500" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="10"/>
+                            <path d="M30 40C30 40 40 40 50 40C60 40 70 40 70 40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M35 50C35 50 45 50 50 50C55 50 65 50 65 50" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M40 60C40 60 50 60 50 60C50 60 60 60 60 60" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Spotify Premium</h3>
+                    <div class="flex justify-center items-center mt-auto">
+                        <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="purchase-btn text-white font-bold py-3 px-12 rounded-md">
+                            Zobacz
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="product-card bg-[#1c1c1c] rounded-xl p-4 flex flex-col shadow-lg items-center aos-init" data-aos="fade-in" data-aos-delay="300">
+                    <div class="relative w-full h-48 rounded-lg overflow-hidden mb-4 flex items-center justify-center bg-gray-900">
+                        <svg class="h-24 w-24 text-purple-500 fill-currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 5V19L19 12L8 5Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Streaming</h3>
+                    <div class="flex justify-center items-center mt-auto">
+                        <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="purchase-btn text-white font-bold py-3 px-12 rounded-md">
+                            Zobacz
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="product-card bg-[#1c1c1c] rounded-xl p-4 flex flex-col shadow-lg items-center aos-init" data-aos="fade-in" data-aos-delay="400">
+                    <div class="relative w-full h-48 rounded-lg overflow-hidden mb-4 flex items-center justify-center bg-gray-900">
+                        <svg class="h-24 w-24 text-gray-400 fill-currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 1L3 5V11C3 16.55 6.84 21.75 12 23C17.16 21.75 21 16.55 21 11V5L12 1ZM12 12.98V6.98L17.5 9.98C17.5 13.58 15.26 17.18 12 18.98C8.74 17.18 6.5 13.58 6.5 9.98L12 6.98V12.98Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">VPN</h3>
+                    <div class="flex justify-center items-center mt-auto">
+                        <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="purchase-btn text-white font-bold py-3 px-12 rounded-md">
+                            Zobacz
+                        </a>
+                    </div>
+                </div>
+
+                <div class="product-card bg-[#1c1c1c] rounded-xl p-4 flex flex-col shadow-lg items-center aos-init" data-aos="fade-in" data-aos-delay="500">
+                    <div class="relative w-full h-48 rounded-lg overflow-hidden mb-4 flex items-center justify-center bg-gray-900">
+                        <svg class="h-24 w-24 text-pink-500 fill-currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.03L12 21.35Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Social Media & Boosty</h3>
+                    <div class="flex justify-center items-center mt-auto">
+                        <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="purchase-btn text-white font-bold py-3 px-12 rounded-md">
+                            Zobacz
+                        </a>
+                    </div>
+                </div>
+                
+            </section>
+
+            <section class="mt-20 mb-16 max-w-4xl mx-auto" id="about">
+                <h2 class="text-4xl font-bold text-center text-white mb-8 aos-init" data-aos="fade-in">O nas</h2>
+                <div class="bg-[#1c1c1c] rounded-xl p-8 shadow-2xl aos-init" data-aos="fade-in" data-aos-delay="200">
+                    <div>
+                        <p class="text-lg text-gray-300 mb-4">
+                            Forny Shop to nowoczesny sklep online, który powstał z myślą o tych, którzy chcą korzystać z popularnych serwisów i gier – taniej, szybciej i wygodniej. Oferujemy sprawdzone konta m.in. do Spotify, Netflixa, Rockstara, Valoranta i wielu innych. Stawiamy na prostotę, bezpieczeństwo i natychmiastową realizację zamówień.
+                        </p>
+                        <p class="text-lg text-gray-300">
+                            Dołącz do naszej społeczności na Discordzie i korzystaj z najlepszych ofert dostępnych 24/7!
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="mt-20 p-8 text-center text-sm text-gray-500 flex flex-col items-center space-y-4">
+            <p>&copy; 2025 Forny Shop. Wszelkie prawa zastrzeżone.</p>
+            <a href="https://discord.gg/TUtspcd2f2" target="_blank" rel="noopener noreferrer" class="discord-footer-btn text-gray-400 font-medium">Dołącz do serwera Discorda</a>
+        </footer>
+    </div>
+
+    <script>
+        // Animation on Scroll logic
+        const aosElements = document.querySelectorAll('[data-aos]');
+        const checkAosElements = () => {
+            aosElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= window.innerHeight && rect.bottom >= 0) {
+                    el.classList.add('aos-animate');
+                }
+            });
+        };
+        // Listen for scroll and initial load
+        window.addEventListener('scroll', checkAosElements);
+        window.addEventListener('load', checkAosElements);
+        
+        // Logic for the featured products rotation
+        const featuredProducts = document.querySelectorAll('.featured-product-card');
+        let currentProductIndex = 0;
+
+        function showNextProduct() {
+            // Fade out current product
+            featuredProducts[currentProductIndex].classList.remove('active');
+
+            // Move to next product, looping back to the start if necessary
+            currentProductIndex = (currentProductIndex + 1) % featuredProducts.length;
+
+            // Fade in the new product
+            featuredProducts[currentProductIndex].classList.add('active');
+        }
+
+        // Set an interval to change the product every 5 seconds
+        setInterval(showNextProduct, 5000);
+        
+        // Start the particle animation on window load
+        window.onload = function() {
+            checkAosElements(); // Initial check for AOS elements on load
+            showNextProduct(); // Start the rotation immediately on load
+
+            // --- New Particle Animation Logic ---
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouse = { x: null, y: null };
+
+            // Set canvas size
+            function setCanvasSize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            setCanvasSize();
+            window.addEventListener('resize', setCanvasSize);
+
+            // Mouse event listeners
+            canvas.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            // Clear mouse position when the cursor leaves the canvas
+            canvas.addEventListener('mouseout', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            // Particle class
+            class Particle {
+                constructor(x, y, size, color, speedX, speedY) {
+                    this.x = x;
+                    this.y = y;
+                    this.size = size;
+                    this.color = color;
+                    this.speedX = speedX;
+                    this.speedY = speedY;
+                }
+
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                update() {
+                    // Move particle
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    // Bounce off edges
+                    if (this.x + this.size > canvas.width || this.x - this.size < 0) {
+                        this.speedX = -this.speedX;
+                    }
+                    if (this.y + this.size > canvas.height || this.y - this.size < 0) {
+                        this.speedY = -this.speedY;
+                    }
+
+                    // Mouse interaction
+                    if (mouse.x !== null && mouse.y !== null) {
+                        const dx = mouse.x - this.x;
+                        const dy = mouse.y - this.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 150) {
+                            const forceDirectionX = dx / distance;
+                            const forceDirectionY = dy / distance;
+                            const maxSpeed = 2;
+                            const speedReduction = (150 - distance) / 150;
+                            this.x -= forceDirectionX * maxSpeed * speedReduction;
+                            this.y -= forceDirectionY * maxSpeed * speedReduction;
+                        }
+                    }
+                }
+            }
+
+            // Initialize particles
+            function initParticles() {
+                particles = [];
+                const numberOfParticles = Math.min(Math.floor((canvas.width * canvas.height) / 8000), 100);
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = Math.random() * 5 + 1;
+                    let x = Math.random() * (canvas.width - size * 2) + size;
+                    let y = Math.random() * (canvas.height - size * 2) + size;
+                    let speedX = Math.random() * 1.5 - 0.75;
+                    let speedY = Math.random() * 1.5 - 0.75;
+                    let color = 'rgba(59, 164, 255, 0.5)'; // Blue color with transparency
+                    particles.push(new Particle(x, y, size, color, speedX, speedY));
+                }
+            }
+
+            // Handle lines between particles
+            function connectLines() {
+                let opacity = 1;
+                for (let a = 0; a < particles.length; a++) {
+                    for (let b = a; b < particles.length; b++) {
+                        const dx = particles[a].x - particles[b].x;
+                        const dy = particles[a].y - particles[b].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < 100) {
+                            opacity = 1 - (distance / 100);
+                            ctx.strokeStyle = 'rgba(59, 164, 255, ' + opacity + ')';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                // Connect particles to mouse cursor
+                if (mouse.x !== null && mouse.y !== null) {
+                    for (let i = 0; i < particles.length; i++) {
+                        const dx = particles[i].x - mouse.x;
+                        const dy = particles[i].y - mouse.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < 150) {
+                            opacity = 1 - (distance / 150);
+                            ctx.strokeStyle = 'rgba(59, 164, 255, ' + opacity + ')';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            // Main animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear previous frame
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+                connectLines();
+            }
+
+            initParticles();
+            animate();
+        };
+    </script>
+</body>
+</html>
